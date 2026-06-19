@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Placement Preparation Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<header>
+  <div class="logo"> <h1>⚡ PlacementAI</h1></div>
+  <nav>
+    <button class="active" onclick="showTab('dashboard')">Dashboard</button>
+    <button onclick="showTab('resume')">Resume</button>
+    <button onclick="showTab('algorithms')">AI Algorithms</button>
+    <button onclick="showTab('roadmap')">Roadmap</button>
+    <button onclick="showTab('companies')">Companies</button>
+    <button onclick="showTab('schedule')">Schedule</button>
+  </nav>
+</header>
+
+<main>
+<!-- Hero -->
+<div class="hero">
+  <h1>Smart Placement<br>Preparation Portal</h1>
+ 
+</div>
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="tab-dashboard" class="section active">
+  <div class="tabs">
+    <div class="tab active" onclick="activateTab(this,'dashboard')"><span class="tab-icon">📊</span> Overview</div>
+    <div class="tab" onclick="activateTab(this,'bayesian')"><span class="tab-icon">🎯</span> Placement Probability</div>
+    <div class="tab" onclick="activateTab(this,'utility')"><span class="tab-icon">⚖️</span> Utility Analysis</div>
+  </div>
+
+  <!-- Overview sub-tab -->
+  <div id="dash-dashboard" class="section active">
+    <div class="grid-4 mb1">
+      <div class="stat">
+        <div class="stat-val" id="placement-pct">78%</div>
+        <div class="stat-label">Placement Probability</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" style="color:var(--accent2)" id="skill-score">68</div>
+        <div class="stat-label">Skill Score / 100</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" style="color:var(--accent3)">12</div>
+        <div class="stat-label">Companies Matched</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" style="color:var(--accent5)">6wk</div>
+        <div class="stat-label">Prep Roadmap Left</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Skill Coverage Radar</div>
+        <div style="position:relative;height:280px">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Weekly Progress</div>
+        <div style="position:relative;height:280px">
+          <canvas id="progressChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="card mt2">
+      <div class="card-title">Problem Formulation — State Space Graph</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">
+        A placement problem is modelled as a graph: <strong>nodes</strong> = student states (skills, CGPA, projects),
+        <strong>edges</strong> = learning transitions, <strong>goal</strong> = placed state.
+        Click any node to explore transitions.
+      </p>
+      <div class="graph-container" id="stateGraphContainer">
+        <svg class="graph" viewBox="0 0 760 360" id="stateGraph"></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bayesian sub-tab -->
+  <div id="dash-bayesian" class="section">
+    <div class="section-header">
+      <h2>Bayesian Network — Placement Probability</h2>
+      <p>P(Placed | evidence) computed using Bayes' Rule with conditional independence assumptions.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Bayesian Network Graph</div>
+        <div class="graph-container">
+          <svg viewBox="0 0 500 320" width="100%" id="bayesNet"></svg>
+        </div>
+        <div class="formula mt1">
+          P(Placed | Skills, CGPA, Projects) =<<br>
+          P(Skills|Placed)·P(CGPA|Placed)·P(Projects|Placed)·P(Placed)<br>
+          ─────────────────────────────────────────────<<br>
+          P(Skills, CGPA, Projects)
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Evidence Input — Update Beliefs</div>
+        <div style="display:flex;flex-direction:column;gap:1.2rem">
+          <div>
+            <label>CGPA: <strong id="cgpa-val">7.5</strong></label>
+            <input type="range" min="5" max="10" step="0.1" value="7.5" id="cgpa-slider" oninput="updateBayes()">
+          </div>
+          <div>
+            <label>DSA Skill Level (0-10): <strong id="dsa-val">7</strong></label>
+            <input type="range" min="0" max="10" step="1" value="7" id="dsa-slider" oninput="updateBayes()">
+          </div>
+          <div>
+            <label>Projects: <strong id="proj-val">2</strong></label>
+            <input type="range" min="0" max="6" step="1" value="2" id="proj-slider" oninput="updateBayes()">
+          </div>
+          <div>
+            <label>Internships: <strong id="intern-val">1</strong></label>
+            <input type="range" min="0" max="3" step="1" value="1" id="intern-slider" oninput="updateBayes()">
+          </div>
+          <div>
+            <label>Communication (0-10): <strong id="comm-val">6</strong></label>
+            <input type="range" min="0" max="10" step="1" value="6" id="comm-slider" oninput="updateBayes()">
+          </div>
+        </div>
+        <div class="bayes-box mt1">
+          <div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:6px">P(Placed | your profile)</div>
+          <div class="prob-display" id="bayes-result" style="color:var(--accent2)">78%</div>
+          <div style="font-size:12px;color:var(--text2);text-align:center;margin-top:6px" id="bayes-verdict">High Probability — You're ready!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Utility sub-tab -->
+  <div id="dash-utility" class="section">
+    <div class="section-header">
+      <h2>Utility Functions — Best Company Recommendation</h2>
+      <p>Multi-attribute utility theory: weight salary, culture, growth, and role fit to find your optimal company.</p>
+    </div>
+    <div class="card mb1">
+      <div class="card-title">Adjust Preference Weights</div>
+      <div class="grid-4">
+        <div>
+          <label>💰 Salary: <strong id="w-salary">40%</strong></label>
+          <input type="range" min="0" max="100" value="40" id="ws" oninput="updateUtility()">
+        </div>
+        <div>
+          <label>🏢 Culture: <strong id="w-culture">25%</strong></label>
+          <input type="range" min="0" max="100" value="25" id="wc" oninput="updateUtility()">
+        </div>
+        <div>
+          <label>📈 Growth: <strong id="w-growth">20%</strong></label>
+          <input type="range" min="0" max="100" value="20" id="wg" oninput="updateUtility()">
+        </div>
+        <div>
+          <label>🎯 Role Fit: <strong id="w-role">15%</strong></label>
+          <input type="range" min="0" max="100" value="15" id="wr" oninput="updateUtility()">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Utility Scores — Decision Matrix</div>
+      <div style="position:relative;height:340px">
+        <canvas id="utilityChart"></canvas>
+      </div>
+      <div id="utility-winner" class="bayes-box mt1" style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:12px;color:var(--text2)">Recommended Company</div>
+          <div style="font-size:1.4rem;font-weight:700;color:var(--accent3)" id="best-company">Google</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--text2)">Utility Score</div>
+          <div style="font-size:1.4rem;font-weight:700;color:var(--accent)" id="best-utility">8.4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RESUME ANALYZER ═══════════ -->
+<div id="tab-resume" class="section">
+  <div class="section-header">
+    <h2>Resume Analyzer & Skill Gap Analysis</h2>
+    <p>Upload your resume to get AI-powered skill gap analysis and suggestions.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Skill Profile</div>
+      <div id="skill-bars"></div>
+      <div class="mt1">
+        <div class="card-title">Missing Skills 🔴</div>
+        <div id="skill-gaps" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Skill Alignment — Target Companies</div>
+      <div style="position:relative;height:320px">
+        <canvas id="gapChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ALGORITHMS ═══════════ -->
+<div id="tab-algorithms" class="section">
+  <div class="tabs">
+    <div class="tab active" onclick="activateTab(this,'astar')"><span class="tab-icon">⭐</span> A* Search</div>
+    <div class="tab" onclick="activateTab(this,'bfsdfs')"><span class="tab-icon">🌳</span> BFS/DFS</div>
+    <div class="tab" onclick="activateTab(this,'csp')"><span class="tab-icon">🧩</span> CSP Scheduling</div>
+  </div>
+
+  <!-- A* -->
+  <div id="algo-astar" class="section active">
+    <div class="section-header">
+      <h2>A* Search — Best Learning Path</h2>
+      <p>f(n) = g(n) + h(n). Green=start, Red=goal, Blue=open set, Purple=closed set, Orange=path found.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Grid Pathfinding — Click to Add Walls</div>
+        <div id="astar-grid-wrap" style="max-width:400px;margin:0 auto"></div>
+        <div style="display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="runAstar()">▶ Run A*</button>
+          <button class="btn btn-outline" onclick="resetAstar()">↺ Reset</button>
+          <button class="btn btn-outline" onclick="randomizeWalls()">🎲 Random Walls</button>
+        </div>
+        <div class="mt1" style="font-size:13px;color:var(--text2)">
+          Steps: <strong id="astar-steps" style="color:var(--accent)">—</strong> &nbsp;
+          Path length: <strong id="astar-path-len" style="color:var(--accent3)">—</strong>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Learning Path Graph — A* on Skills</div>
+        <div class="graph-container">
+          <svg viewBox="0 0 480 320" width="100%" id="astarSkillGraph"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BFS/DFS -->
+  <div id="algo-bfsdfs" class="section">
+    <div class="section-header">
+      <h2>BFS & DFS Tree Traversal</h2>
+      <p>Visualize Breadth-First and Depth-First Search on a skill prerequisite tree.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Skill Prerequisite Tree</div>
+        <div class="graph-container">
+          <svg viewBox="0 0 500 320" width="100%" id="bfsDfsTree"></svg>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:1rem">
+          <button class="btn btn-primary" onclick="runBFS()">▶ BFS</button>
+          <button class="btn btn-outline" onclick="runDFS()">▶ DFS</button>
+          <button class="btn btn-outline" onclick="resetTree()">↺ Reset</button>
+        </div>
+        <div class="mt1" style="font-size:13px">
+          Traversal order: <span id="traversal-order" style="color:var(--accent3);font-family:'JetBrains Mono',monospace;font-size:12px"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Algorithm Comparison</div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="bayes-box">
+            <div style="font-weight:600;color:var(--accent);margin-bottom:8px">BFS — Breadth-First Search</div>
+            <ul style="font-size:13px;color:var(--text2);list-style:none;display:flex;flex-direction:column;gap:4px">
+              <li>✅ Finds shallowest solution</li>
+              <li>✅ Complete & Optimal (equal costs)</li>
+              <li>⚠️ O(b^d) space — high memory</li>
+              <li>🎯 Best for: Short prerequisite chains</li>
+            </ul>
+          </div>
+          <div class="bayes-box">
+            <div style="font-weight:600;color:var(--accent5);margin-bottom:8px">DFS — Depth-First Search</div>
+            <ul style="font-size:13px;color:var(--text2);list-style:none;display:flex;flex-direction:column;gap:4px">
+              <li>✅ Low memory O(bm)</li>
+              <li>❌ Not guaranteed optimal</li>
+              <li>⚠️ Can get stuck in deep paths</li>
+              <li>🎯 Best for: Exhaustive skill exploration</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSP -->
+  <div id="algo-csp" class="section">
+    <div class="section-header">
+      <h2>CSP — Interview Scheduling with Backtracking</h2>
+      <p>Constraint Satisfaction Problem: Schedule interviews respecting time conflicts, preferences and company slots. Uses MRV + LCV heuristics.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">CSP Variables & Domains</div>
+        <div id="csp-board" style="display:flex;flex-direction:column;gap:12px"></div>
+        <div style="display:flex;gap:8px;margin-top:1rem">
+          <button class="btn btn-primary" onclick="runCSP()">▶ Solve CSP</button>
+          <button class="btn btn-outline" onclick="resetCSP()">↺ Reset</button>
+        </div>
+        <div class="mt1" style="font-size:13px;color:var(--text2)">
+          Status: <span id="csp-status" style="color:var(--accent)">Press Solve to start backtracking...</span><br>
+          Backtracks: <strong id="csp-backtracks" style="color:var(--accent4)">0</strong>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Search Tree — Backtracking Visualization</div>
+        <div class="graph-container">
+          <svg viewBox="0 0 480 360" width="100%" id="cspTree"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ROADMAP ═══════════ -->
+<div id="tab-roadmap" class="section">
+  <div class="section-header">
+    <h2>AI-Generated Learning Roadmap</h2>
+    <p>Optimal learning path from initial state to placed state, computed by A* minimizing total prep time.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">12-Week Placement Roadmap</div>
+      <div class="timeline" id="roadmap-timeline"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">A* Path on Skill Graph</div>
+      <div class="graph-container">
+        <svg viewBox="0 0 480 400" width="100%" id="roadmapGraph"></svg>
+      </div>
+      <div class="card-title mt1">Progress Metrics</div>
+      <div id="roadmap-progress"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ COMPANIES ═══════════ -->
+<div id="tab-companies" class="section">
+  <div class="section-header">
+    <h2>Company Match Predictor</h2>
+    <p>Ranked company recommendations using Bayesian probability × Utility score hybrid scoring.</p>
+  </div>
+  <div class="grid-3" id="company-grid"></div>
+</div>
+
+<!-- ═══════════ SCHEDULE ═══════════ -->
+<div id="tab-schedule" class="section">
+  <div class="section-header">
+    <h2>Interview Scheduler — CSP Solution <span class="algo-tag">CO3</span></h2>
+    <p>Interviews scheduled using Constraint Satisfaction, avoiding conflicts with optimal time slot assignment.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">This Week's Interview Schedule</div>
+      <div id="interview-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Weekly Calendar View</div>
+      <div id="calendar-grid" style="display:grid;grid-template-columns:80px repeat(5,1fr);gap:4px"></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<div id="tooltip" class="tooltip" style="display:none;position:fixed"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
